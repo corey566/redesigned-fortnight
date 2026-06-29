@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+<title>Cloudflare connection and domain flow</title><desc>A scoped token discovers accounts and domains, then bindings configure routing and reconciliation.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f7f5ff"/><stop offset="1" stop-color="#eefcfb"/>
+  </linearGradient>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0b1220" flood-opacity=".12"/>
+  </filter>
+</defs>
+<rect width="1200" height="680" rx="30" fill="url(#bg)"/>
+<rect x="42" y="38" width="1116" height="604" rx="24" fill="#fff" stroke="#dce3ea" filter="url(#shadow)"/>
+<rect x="42" y="38" width="1116" height="70" rx="24" fill="#0b1220"/>
+<circle cx="78" cy="73" r="7" fill="#ff7b72"/><circle cx="102" cy="73" r="7" fill="#f3a712"/><circle cx="126" cy="73" r="7" fill="#16a7a0"/>
+<text x="164" y="81" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#fff">Cloudflare connection and domain flow</text>
+<rect x="95" y="160" width="260" height="110" rx="18" fill="#fff" stroke="#dce3ea"/>
+<rect x="95" y="160" width="8" height="110" rx="4" fill="#6b4eff"/>
+<text x="123" y="200" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#0b1220">API token</text>
+<text x="123" y="232" font-family="Arial, sans-serif" font-size="16" fill="#5f6b7a">Scoped permissions</text><path d="M355 215 L450 215" stroke="#8291a5" stroke-width="4" stroke-linecap="round"/>
+<path d="M438 207 L450 215 L438 223" fill="none" stroke="#8291a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="450" y="160" width="300" height="110" rx="18" fill="#fff" stroke="#dce3ea"/>
+<rect x="450" y="160" width="8" height="110" rx="4" fill="#16a7a0"/>
+<text x="478" y="200" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#0b1220">Discover account</text>
+<text x="478" y="232" font-family="Arial, sans-serif" font-size="16" fill="#5f6b7a">Accounts, zones, resources</text><path d="M750 215 L845 215" stroke="#8291a5" stroke-width="4" stroke-linecap="round"/>
+<path d="M833 207 L845 215 L833 223" fill="none" stroke="#8291a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="845" y="160" width="260" height="110" rx="18" fill="#fff" stroke="#dce3ea"/>
+<rect x="845" y="160" width="8" height="110" rx="4" fill="#f3a712"/>
+<text x="873" y="200" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#0b1220">Import</text>
+<text x="873" y="232" font-family="Arial, sans-serif" font-size="16" fill="#5f6b7a">Read-only inventory</text><rect x="95" y="360" width="260" height="110" rx="18" fill="#fff" stroke="#dce3ea"/>
+<rect x="95" y="360" width="8" height="110" rx="4" fill="#6b4eff"/>
+<text x="123" y="400" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#0b1220">Select domain</text>
+<text x="123" y="432" font-family="Arial, sans-serif" font-size="16" fill="#5f6b7a">Apex or subdomain</text><path d="M355 415 L450 415" stroke="#8291a5" stroke-width="4" stroke-linecap="round"/>
+<path d="M438 407 L450 415 L438 423" fill="none" stroke="#8291a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="450" y="360" width="300" height="110" rx="18" fill="#fff" stroke="#dce3ea"/>
+<rect x="450" y="360" width="8" height="110" rx="4" fill="#16a7a0"/>
+<text x="478" y="400" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#0b1220">Choose target</text>
+<text x="478" y="432" font-family="Arial, sans-serif" font-size="16" fill="#5f6b7a">Server, IP, Tunnel, Pages</text><path d="M750 415 L845 415" stroke="#8291a5" stroke-width="4" stroke-linecap="round"/>
+<path d="M833 407 L845 415 L833 423" fill="none" stroke="#8291a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="845" y="360" width="260" height="110" rx="18" fill="#fff" stroke="#dce3ea"/>
+<rect x="845" y="360" width="8" height="110" rx="4" fill="#d64545"/>
+<text x="873" y="400" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#0b1220">Reconcile</text>
+<text x="873" y="432" font-family="Arial, sans-serif" font-size="16" fill="#5f6b7a">DNS, TLS, health</text>
+</svg>

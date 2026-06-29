@@ -1,0 +1,103 @@
+name: searchweave-phase5
+
+services:
+  postgres-commercial:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - commercial_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [commercial-internal]
+
+  commercial-api:
+    build:
+      context: .
+      dockerfile: apps/commercial-api/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      postgres-commercial:
+        condition: service_healthy
+    command:
+      - sh
+      - -lc
+      - |
+        node apps/commercial-api/dist/scripts/migrate.js &&
+        node apps/commercial-api/dist/scripts/seed.js &&
+        node apps/commercial-api/dist/main.js
+    ports:
+      - "127.0.0.1:${COMMERCIAL_API_PORT:-4101}:4101"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4101/api/v1/health/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks: [commercial-internal]
+
+  commercial-web:
+    build:
+      context: .
+      dockerfile: apps/commercial-web/Dockerfile
+      args:
+        NEXT_PUBLIC_COMMERCIAL_API_URL: /api/v1
+        NEXT_PUBLIC_SEARCHWEAVE_APP_URL: ${NEXT_PUBLIC_SEARCHWEAVE_APP_URL}
+        COMMERCIAL_WEB_URL: ${COMMERCIAL_WEB_URL}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4100
+      HOSTNAME: 0.0.0.0
+      COMMERCIAL_WEB_URL: ${COMMERCIAL_WEB_URL}
+    depends_on:
+      commercial-api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${COMMERCIAL_WEB_PORT:-4100}:4100"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4100').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks: [commercial-internal]
+
+  reverse-proxy:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    depends_on:
+      commercial-web:
+        condition: service_healthy
+      commercial-api:
+        condition: service_healthy
+    volumes:
+      - ./deploy/nginx/searchweave-commercial.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:4180:80"
+    networks: [commercial-internal]
+
+volumes:
+  commercial_postgres_data:
+
+networks:
+  commercial-internal:
+    driver: bridge

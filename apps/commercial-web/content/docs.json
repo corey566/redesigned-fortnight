@@ -1,0 +1,1049 @@
+[
+  {
+    "category": "Getting Started",
+    "slug": "getting-started/overview",
+    "title": "SearchWeave overview",
+    "summary": "Understand the control plane, connected infrastructure, and the automation lifecycle.",
+    "appLink": "/app",
+    "sections": [
+      {
+        "heading": "What SearchWeave controls",
+        "paragraphs": [
+          "SearchWeave is the control plane for research, planning, content operations, domains, deployment targets, and ongoing health. The AI server coordinates work; connected servers, Cloudflare, and publishing targets perform the workload assigned to them."
+        ],
+        "bullets": [
+          "Main-site and competitor analysis",
+          "Gap and opportunity scoring",
+          "Automatic niche-site planning",
+          "Domain-to-server binding",
+          "Content generation, review, publishing, and refresh",
+          "Deployment health, drift detection, and rollback"
+        ],
+        "image": "/docs/architecture.svg"
+      },
+      {
+        "heading": "The operating lifecycle",
+        "paragraphs": [
+          "A complete workflow begins with a main site and competitors. SearchWeave crawls and compares them, creates opportunities and niche-site plans, recommends domains and deployment targets, then follows the workspace approval policy before publishing."
+        ],
+        "steps": [
+          "Connect integrations and deployment infrastructure.",
+          "Add the main site and competitors.",
+          "Run the comparison and review detected gaps.",
+          "Review automatically generated niche-site plans.",
+          "Approve domain, server, and deployment assignments.",
+          "Monitor content, rankings, infrastructure, and costs."
+        ]
+      },
+      {
+        "heading": "Before you begin",
+        "paragraphs": [
+          "Complete the readiness checklist first. SearchWeave blocks an operation with a guided setup message when required configuration, licensing, permissions, or integrations are missing."
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Getting Started",
+    "slug": "getting-started/initial-setup",
+    "title": "Initial setup checklist",
+    "summary": "Configure the minimum services required to run analysis and deploy a first site.",
+    "appLink": "/app/onboarding",
+    "sections": [
+      {
+        "heading": "Required setup",
+        "steps": [
+          "Activate the SearchWeave license.",
+          "Create the first organization and administrator.",
+          "Select an AI provider and verify its health.",
+          "Configure crawler identity and limits.",
+          "Connect Cloudflare or register an existing domain manually.",
+          "Connect at least one external deployment server.",
+          "Add the main site and competitors."
+        ],
+        "image": "/docs/readiness-guidance.svg"
+      },
+      {
+        "heading": "Readiness indicators",
+        "paragraphs": [
+          "The readiness banner lists functions that cannot run yet. Select Configure to open the exact settings screen or Instructions to open the matching guide."
+        ],
+        "bullets": [
+          "Ready: all required configuration and health checks pass.",
+          "Needs configuration: one or more required settings are missing.",
+          "License blocked: the current entitlement does not include the function.",
+          "Degraded: the feature can run but a dependency is unhealthy or limited."
+        ]
+      },
+      {
+        "heading": "Finish the first run",
+        "paragraphs": [
+          "Start the first comparison only after crawler and AI readiness show Ready. SearchWeave will continue from comparison into opportunity detection and niche-site planning automatically."
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Licensing",
+    "slug": "licensing/activation",
+    "title": "Activate a SearchWeave license",
+    "summary": "Activate a self-hosted installation and understand offline grace behavior.",
+    "appLink": "/app/settings/license",
+    "sections": [
+      {
+        "heading": "Activation requirements",
+        "bullets": [
+          "A valid activation key from the customer portal",
+          "A unique installation identifier",
+          "A stable installation fingerprint",
+          "Outbound HTTPS access to the licensing endpoint for initial activation"
+        ]
+      },
+      {
+        "heading": "Activate the installation",
+        "steps": [
+          "Open Settings \u2192 License.",
+          "Paste the activation key.",
+          "Enter a recognizable installation name.",
+          "Select Activate.",
+          "Confirm that edition, features, limits, and expiration are displayed."
+        ]
+      },
+      {
+        "heading": "Offline operation",
+        "paragraphs": [
+          "After activation, SearchWeave stores a signed entitlement document locally. Temporary licensing-service outages do not immediately stop the application. The installation continues during the configured grace period, while the interface warns administrators."
+        ],
+        "callout": "Changing the server fingerprint can consume another activation. Deactivate the old installation from the customer portal before rebuilding or migrating the server."
+      }
+    ]
+  },
+  {
+    "category": "AI and Crawling",
+    "slug": "ai/configuration",
+    "title": "Configure an AI provider",
+    "summary": "Connect local Ollama or an approved remote model provider.",
+    "appLink": "/app/settings/ai",
+    "sections": [
+      {
+        "heading": "Choose a provider",
+        "paragraphs": [
+          "Local models reduce external data transfer and can control cost, while hosted models may offer stronger reasoning or higher throughput. Workspaces can define provider and model policies by task."
+        ],
+        "bullets": [
+          "Ollama-compatible local endpoint",
+          "OpenAI-compatible endpoint",
+          "Task-specific fallback model",
+          "Monthly and per-job spending limits"
+        ]
+      },
+      {
+        "heading": "Verify configuration",
+        "steps": [
+          "Open Settings \u2192 AI.",
+          "Add the endpoint and model.",
+          "Store credentials through the encrypted credential form.",
+          "Run the health test.",
+          "Set a fallback provider when appropriate."
+        ]
+      },
+      {
+        "heading": "Failure behavior",
+        "paragraphs": [
+          "Analysis and generation jobs do not start when no healthy provider is available. SearchWeave displays the missing configuration and a direct link to this settings page."
+        ]
+      }
+    ]
+  },
+  {
+    "category": "AI and Crawling",
+    "slug": "crawler/configuration",
+    "title": "Configure the crawler",
+    "summary": "Set crawl identity, limits, network policy, and respectful defaults.",
+    "appLink": "/app/settings/crawler",
+    "sections": [
+      {
+        "heading": "Required settings",
+        "bullets": [
+          "A descriptive crawler user agent",
+          "Maximum pages per run",
+          "Request timeout and maximum response size",
+          "Delay or concurrency limits",
+          "Private-network policy"
+        ]
+      },
+      {
+        "heading": "Recommended production policy",
+        "paragraphs": [
+          "Use a clear user agent, honor crawl restrictions that apply to your operation, limit concurrency per host, and keep private-network crawling disabled unless the workspace explicitly requires and authorizes it."
+        ],
+        "code": "CRAWLER_USER_AGENT=SearchWeaveBot/1.0\nCRAWLER_MAX_PAGES=100\nCRAWLER_DELAY_MS=800\nCRAWLER_TIMEOUT_MS=20000\nCRAWLER_ALLOW_PRIVATE_NETWORKS=false"
+      },
+      {
+        "heading": "Preflight checks",
+        "paragraphs": [
+          "Before a crawl begins, SearchWeave validates the URL, checks network policy, confirms license entitlement, confirms the crawler configuration, and estimates the crawl budget."
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Research",
+    "slug": "research/competitor-analysis",
+    "title": "Run competitor analysis",
+    "summary": "Compare a main site with competitors and automatically generate niche opportunities.",
+    "appLink": "/app/research/comparisons?action=create",
+    "sections": [
+      {
+        "heading": "Create a comparison",
+        "steps": [
+          "Select the main site.",
+          "Add known competitors or enable competitor discovery.",
+          "Choose country, language, device, and search scope.",
+          "Review the crawl and AI cost estimate.",
+          "Start the comparison."
+        ],
+        "image": "/docs/competitor-workflow.svg"
+      },
+      {
+        "heading": "Automatic continuation",
+        "paragraphs": [
+          "Completion of the comparison triggers content-gap detection, technical comparison, opportunity scoring, niche-site candidate creation, domain recommendations, server recommendations, and initial content-cluster planning."
+        ],
+        "bullets": [
+          "Topics competitors rank for but the main site does not",
+          "Weak or stale competitor coverage",
+          "Search-intent and SERP-feature gaps",
+          "Topical-authority and internal-link gaps",
+          "Supporting-site opportunities with confidence scores"
+        ]
+      },
+      {
+        "heading": "Review results",
+        "paragraphs": [
+          "Low-confidence plans remain drafts. High-impact infrastructure or publishing changes follow workspace approval policy and never bypass required approvals."
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Cloudflare",
+    "slug": "cloudflare/connect-account",
+    "title": "Connect a Cloudflare account",
+    "summary": "Connect a scoped API token and import accounts, zones, domains, and supported resources.",
+    "appLink": "/app/infrastructure/cloudflare?action=connect",
+    "sections": [
+      {
+        "heading": "Create a scoped token",
+        "paragraphs": [
+          "Use a dedicated API token rather than a global account key. Grant only the account and zone permissions required for the features you intend to use."
+        ],
+        "bullets": [
+          "Zone and DNS read/write for managed zones",
+          "Account read for account discovery",
+          "Pages permissions when using Pages",
+          "Workers permissions when using Workers",
+          "Tunnel permissions when using Cloudflare Tunnel"
+        ],
+        "image": "/docs/cloudflare-connect.svg"
+      },
+      {
+        "heading": "Connect and discover",
+        "steps": [
+          "Open Infrastructure \u2192 Cloudflare.",
+          "Select Connect account.",
+          "Paste the token into the encrypted credential field.",
+          "Run Validate permissions.",
+          "Select the discovered account.",
+          "Import available zones and resources."
+        ]
+      },
+      {
+        "heading": "Safe operations",
+        "paragraphs": [
+          "SearchWeave previews DNS and routing changes before applying them. Deleting zones, replacing production routes, or removing tunnels requires explicit approval and is always recorded in the audit log."
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Cloudflare",
+    "slug": "cloudflare/resources",
+    "title": "Manage Cloudflare resources",
+    "summary": "Understand zone, DNS, Pages, Workers, and Tunnel controls.",
+    "appLink": "/app/infrastructure/cloudflare",
+    "sections": [
+      {
+        "heading": "Resource inventory",
+        "paragraphs": [
+          "The Cloudflare screen synchronizes accessible accounts, zones, DNS records, Pages projects, Worker routes, custom domains, tunnels, and resource health."
+        ],
+        "bullets": [
+          "Last synchronized time",
+          "Desired and actual state",
+          "Permission gaps",
+          "Pending or failed operations",
+          "Resources managed externally"
+        ]
+      },
+      {
+        "heading": "Routing choices",
+        "paragraphs": [
+          "Use Pages for supported static or framework deployments, Worker custom domains when the Worker is the origin, Worker routes when the Worker sits in front of another origin, and Tunnel when the origin should not expose a public inbound service."
+        ],
+        "callout": "SearchWeave does not automatically claim unmanaged resources. Import or adopt an existing resource before enabling reconciliation."
+      }
+    ]
+  },
+  {
+    "category": "Domains",
+    "slug": "domains/import-cloudflare",
+    "title": "Import domains from Cloudflare",
+    "summary": "Discover available zones and hostnames without manually entering domains.",
+    "appLink": "/app/infrastructure/domains?action=import",
+    "sections": [
+      {
+        "heading": "Automatic discovery",
+        "paragraphs": [
+          "After Cloudflare is connected, SearchWeave imports accessible zones and DNS hostnames, detects their current destinations, and classifies them as active, available, conflicted, pending, or externally managed."
+        ]
+      },
+      {
+        "heading": "Select domains",
+        "steps": [
+          "Open Infrastructure \u2192 Domains.",
+          "Select Import from Cloudflare.",
+          "Choose zones or hostnames.",
+          "Review detected destinations and conflicts.",
+          "Select Import selected domains."
+        ]
+      },
+      {
+        "heading": "What is not changed",
+        "paragraphs": [
+          "Importing is read-only. DNS is changed only when the user creates or approves a domain binding."
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Domains",
+    "slug": "domains/add-existing-domain",
+    "title": "Add an existing domain",
+    "summary": "Register a domain you already control and classify apex domains and subdomains correctly.",
+    "appLink": "/app/infrastructure/domains?action=add",
+    "sections": [
+      {
+        "heading": "Accepted input",
+        "code": "example.com\nwww.example.com\nblog.example.com\nhttps://news.example.co.uk/article"
+      },
+      {
+        "heading": "Classification",
+        "paragraphs": [
+          "SearchWeave normalizes the hostname and uses public-suffix-aware parsing to identify the registrable domain, apex hostname, and subdomain label. It never assumes that the final two labels are always the registrable domain."
+        ]
+      },
+      {
+        "heading": "Ownership and registration",
+        "callout": "Adding a domain does not purchase or register it. It records a domain the user already controls and guides nameserver or DNS configuration when required."
+      }
+    ]
+  },
+  {
+    "category": "Domains",
+    "slug": "domains/assign-server",
+    "title": "Assign a domain to a server",
+    "summary": "Create a managed binding between a hostname, niche site, server, service, and routing method.",
+    "appLink": "/app/infrastructure/domains?action=assign-server",
+    "sections": [
+      {
+        "heading": "Create a binding",
+        "steps": [
+          "Select a domain or subdomain.",
+          "Select a niche site.",
+          "Select an external server or direct destination IP.",
+          "Choose direct DNS, Cloudflare Tunnel, Pages, Worker, or another supported target.",
+          "Select the service and port.",
+          "Review the change preview.",
+          "Apply or request approval."
+        ]
+      },
+      {
+        "heading": "Automatic configuration",
+        "bullets": [
+          "Conflict detection",
+          "DNS creation or update",
+          "Proxy setting",
+          "Tunnel public hostname when selected",
+          "TLS and redirect verification",
+          "Origin virtual-host verification",
+          "Public health check"
+        ]
+      },
+      {
+        "heading": "Continuous reconciliation",
+        "paragraphs": [
+          "The desired binding is compared with actual Cloudflare and server state. Drift is reported and can be repaired automatically only when workspace policy allows it."
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Servers",
+    "slug": "servers/connect-agent",
+    "title": "Connect a server with SearchWeave Agent",
+    "summary": "Use an outbound agent connection for deployment, health monitoring, logs, and rollback.",
+    "appLink": "/app/infrastructure/servers?action=connect-agent",
+    "sections": [
+      {
+        "heading": "Why use the agent",
+        "paragraphs": [
+          "The agent lets the external server perform builds and runtime work while the SearchWeave AI server remains the control plane. It uses an outbound connection, signed jobs, constrained execution, and heartbeat reporting."
+        ],
+        "image": "/docs/server-agent.svg"
+      },
+      {
+        "heading": "Connect",
+        "steps": [
+          "Create a server registration in SearchWeave.",
+          "Copy the one-time enrollment token.",
+          "Run the signed agent installer on the external server.",
+          "Verify the agent fingerprint in SearchWeave.",
+          "Assign labels, resource limits, and concurrency.",
+          "Run the readiness test."
+        ]
+      },
+      {
+        "heading": "Agent responsibilities",
+        "bullets": [
+          "Resource and heartbeat reporting",
+          "Versioned deployments",
+          "Build logs with secret redaction",
+          "Health checks",
+          "Atomic release switching",
+          "Rollback",
+          "Nginx or container configuration within allowed policy"
+        ]
+      },
+      {
+        "heading": "Security",
+        "callout": "Enrollment tokens expire and are shown once. The agent must reject unsigned, expired, replayed, or out-of-scope commands."
+      }
+    ]
+  },
+  {
+    "category": "Servers",
+    "slug": "servers/connect-ssh",
+    "title": "Connect a server with SSH",
+    "summary": "Use SSH as a fallback deployment connection.",
+    "appLink": "/app/infrastructure/servers?action=connect-ssh",
+    "sections": [
+      {
+        "heading": "Required information",
+        "bullets": [
+          "Host or IP address",
+          "SSH port",
+          "Dedicated non-root deployment user",
+          "Host-key fingerprint",
+          "Private key or approved credential reference",
+          "Deployment root directory"
+        ]
+      },
+      {
+        "heading": "Hardening",
+        "paragraphs": [
+          "Use a dedicated account with the minimum required commands, verify the host key before first use, disable password login where possible, and keep credentials encrypted and workspace-scoped."
+        ],
+        "callout": "SSH is the fallback. The SearchWeave Agent provides better heartbeats, job signing, resource reporting, and constrained operation."
+      }
+    ]
+  },
+  {
+    "category": "Deployments",
+    "slug": "deployments/create",
+    "title": "Deploy a niche site",
+    "summary": "Build, release, bind, verify, and monitor a niche site.",
+    "appLink": "/app/infrastructure/deployments?action=create",
+    "sections": [
+      {
+        "heading": "Preflight",
+        "bullets": [
+          "License and entitlement",
+          "Workspace permission",
+          "Healthy deployment target",
+          "Domain binding",
+          "Required secrets",
+          "Build budget and storage",
+          "Approval policy"
+        ]
+      },
+      {
+        "heading": "Deployment stages",
+        "steps": [
+          "Create an immutable release.",
+          "Transfer or clone source.",
+          "Install locked dependencies.",
+          "Build on the selected external server.",
+          "Run release health checks.",
+          "Switch the active release atomically.",
+          "Apply routing changes.",
+          "Verify the public URL.",
+          "Retain the previous release for rollback."
+        ]
+      },
+      {
+        "heading": "Failure behavior",
+        "paragraphs": [
+          "A failed validation keeps the previous release active. Logs are sanitized, the failed release remains inspectable, and the user receives a corrective action rather than a generic error."
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Deployments",
+    "slug": "deployments/rollback",
+    "title": "Roll back a deployment",
+    "summary": "Restore a previous verified release and its compatible routing state.",
+    "appLink": "/app/infrastructure/deployments?action=rollback",
+    "sections": [
+      {
+        "heading": "Before rollback",
+        "paragraphs": [
+          "Review database compatibility, content migrations, domain changes, and the health status of the target release."
+        ]
+      },
+      {
+        "heading": "Rollback",
+        "steps": [
+          "Open the deployment.",
+          "Select a retained verified release.",
+          "Review affected services and routes.",
+          "Confirm or request approval.",
+          "Switch the active release.",
+          "Run public and origin health checks."
+        ]
+      },
+      {
+        "heading": "Data changes",
+        "callout": "Application rollback does not automatically reverse destructive database or content migrations. Such migrations require a tested restoration plan."
+      }
+    ]
+  },
+  {
+    "category": "Publishing",
+    "slug": "publishing/configuration",
+    "title": "Configure publishing",
+    "summary": "Connect supported publishing destinations and define approval and quality policies.",
+    "appLink": "/app/settings/publishing",
+    "sections": [
+      {
+        "heading": "Publishing destinations",
+        "bullets": [
+          "SearchWeave-managed niche site",
+          "WordPress-compatible target",
+          "Strapi",
+          "Static repository or object storage",
+          "Custom adapter through a controlled webhook"
+        ]
+      },
+      {
+        "heading": "Required policy",
+        "steps": [
+          "Connect and test the destination.",
+          "Set author and attribution defaults.",
+          "Set quality, grounding, and link policies.",
+          "Choose automatic or approval-required publishing.",
+          "Set retry, rollback, and notification behavior."
+        ]
+      },
+      {
+        "heading": "Safe automation",
+        "paragraphs": [
+          "A generated article must pass required quality, grounding, duplication, link, and destination checks before it enters the publishing queue."
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Automation",
+    "slug": "automation/policies",
+    "title": "Configure automation policies",
+    "summary": "Decide what SearchWeave may plan, execute, or publish automatically.",
+    "appLink": "/app/automation/policies",
+    "sections": [
+      {
+        "heading": "Policy levels",
+        "bullets": [
+          "Plan automatically, execute manually",
+          "Execute low-risk jobs automatically",
+          "Require approval for infrastructure changes",
+          "Require approval for content publishing",
+          "Fully automatic within explicit budgets and constraints"
+        ]
+      },
+      {
+        "heading": "Recommended starting policy",
+        "paragraphs": [
+          "Allow analysis, gap detection, and draft niche-site planning automatically. Require approval for domain changes, external deployment, publishing, deletion, and credential rotation until the team has validated the workflow."
+        ],
+        "callout": "A policy never overrides missing permissions, licensing, health checks, or mandatory safety controls."
+      }
+    ]
+  },
+  {
+    "category": "Automation",
+    "slug": "automation/jobs",
+    "title": "Monitor automation jobs",
+    "summary": "Track queues, dependencies, retries, failures, and costs.",
+    "appLink": "/app/automation/jobs",
+    "sections": [
+      {
+        "heading": "Job information",
+        "bullets": [
+          "Trigger and parent workflow",
+          "Current stage and progress",
+          "Required capability",
+          "Assigned worker or server",
+          "Estimated and actual cost",
+          "Retry history",
+          "Sanitized logs",
+          "Corrective action"
+        ]
+      },
+      {
+        "heading": "Retry behavior",
+        "paragraphs": [
+          "Retries use bounded exponential backoff and are limited by job type. Configuration errors do not retry until the missing prerequisite is resolved."
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Integrations",
+    "slug": "integrations/google-search-console",
+    "title": "Connect Google Search Console",
+    "summary": "Authorize Google and synchronize query, page, country, and device performance.",
+    "appLink": "/app/integrations/google?action=connect",
+    "sections": [
+      {
+        "heading": "Connect",
+        "steps": [
+          "Configure the approved OAuth client and redirect URI.",
+          "Open Integrations \u2192 Google.",
+          "Select Connect.",
+          "Complete consent with the intended Google account.",
+          "Select Search Console properties.",
+          "Run the initial synchronization."
+        ]
+      },
+      {
+        "heading": "Troubleshooting",
+        "paragraphs": [
+          "A redirect URI mismatch must be fixed in both the Google client configuration and SearchWeave settings. The callback URI must exactly match the configured value."
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Administration",
+    "slug": "administration/backups",
+    "title": "Back up and restore SearchWeave",
+    "summary": "Protect application data, configuration, credentials, and deployed sites.",
+    "appLink": "/app/settings/backups",
+    "sections": [
+      {
+        "heading": "Backup scope",
+        "bullets": [
+          "Commercial portal database",
+          "SearchWeave operational database",
+          "Encrypted configuration and credential material",
+          "Generated site source and media",
+          "Deployment metadata",
+          "Audit history"
+        ]
+      },
+      {
+        "heading": "Production requirements",
+        "paragraphs": [
+          "Store encrypted backups outside the source server, apply retention, monitor completion, and perform scheduled restore tests. A successful upload is not proof that a backup can be restored."
+        ],
+        "steps": [
+          "Configure a destination.",
+          "Run an initial backup.",
+          "Verify checksums.",
+          "Restore into an isolated environment.",
+          "Record recovery time and gaps.",
+          "Schedule recurring backups and restore tests."
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Administration",
+    "slug": "administration/updates",
+    "title": "Update SearchWeave safely",
+    "summary": "Verify signed releases, back up, migrate, health-check, and roll back.",
+    "appLink": "/app/settings/updates",
+    "sections": [
+      {
+        "heading": "Update channels",
+        "bullets": [
+          "Stable",
+          "Early access",
+          "Security-only",
+          "Manual or scheduled installation"
+        ]
+      },
+      {
+        "heading": "Update process",
+        "steps": [
+          "Download signed release metadata.",
+          "Verify the release signature and SHA-256 checksum.",
+          "Check current-version compatibility.",
+          "Create and verify a backup.",
+          "Apply database migrations.",
+          "Replace application services.",
+          "Run readiness and health checks.",
+          "Roll back application services if validation fails."
+        ]
+      },
+      {
+        "heading": "Database migrations",
+        "callout": "A service rollback does not guarantee database rollback. Every production migration must be backward-compatible or include a separately tested recovery procedure."
+      }
+    ]
+  },
+  {
+    "category": "Administration",
+    "slug": "administration/security",
+    "title": "Security operations",
+    "summary": "Manage secrets, permissions, auditing, sessions, and incident response.",
+    "appLink": "/app/settings/security",
+    "sections": [
+      {
+        "heading": "Credential rules",
+        "bullets": [
+          "Use scoped integration tokens",
+          "Encrypt secrets at rest",
+          "Never include secrets in logs or screenshots",
+          "Rotate exposed tokens immediately",
+          "Use separate credentials per environment"
+        ]
+      },
+      {
+        "heading": "Incident response",
+        "paragraphs": [
+          "Use organization and workspace isolation, role-based permissions, approval gates, session expiry, and audit logs. Infrastructure operators should not automatically receive billing or content permissions."
+        ],
+        "steps": [
+          "Contain affected credentials or services.",
+          "Preserve logs and audit events.",
+          "Rotate secrets and invalidate sessions.",
+          "Verify domain, server, and publishing state.",
+          "Restore from a verified clean point when required.",
+          "Document corrective actions."
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Troubleshooting",
+    "slug": "troubleshooting/domain-not-active",
+    "title": "Domain is not active",
+    "summary": "Diagnose pending nameservers, DNS conflicts, proxying, TLS, and origin routing.",
+    "appLink": "/app/infrastructure/domains",
+    "sections": [
+      {
+        "heading": "Check in order",
+        "steps": [
+          "Confirm the zone is active in Cloudflare.",
+          "Confirm authoritative nameservers.",
+          "Inspect conflicting A, AAAA, or CNAME records.",
+          "Confirm the intended binding and proxy mode.",
+          "Check the origin virtual host or tunnel hostname.",
+          "Check TLS status.",
+          "Run public DNS and HTTPS health checks."
+        ]
+      },
+      {
+        "heading": "Avoid blind replacement",
+        "callout": "Do not overwrite an existing production DNS record until SearchWeave identifies its current owner and the user approves the change."
+      }
+    ]
+  },
+  {
+    "category": "Troubleshooting",
+    "slug": "troubleshooting/server-offline",
+    "title": "Deployment server is offline",
+    "summary": "Restore agent heartbeat or SSH connectivity without losing the active site.",
+    "appLink": "/app/infrastructure/servers",
+    "sections": [
+      {
+        "heading": "Agent checks",
+        "steps": [
+          "Confirm the external server is reachable from its own console.",
+          "Check agent service status.",
+          "Verify outbound DNS and HTTPS.",
+          "Check system time.",
+          "Review certificate and enrollment state.",
+          "Confirm disk and memory availability."
+        ]
+      },
+      {
+        "heading": "Site impact",
+        "paragraphs": [
+          "An offline agent does not necessarily mean the hosted sites are offline. SearchWeave reports agent health and public site health separately."
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Troubleshooting",
+    "slug": "troubleshooting/crawl-failed",
+    "title": "Crawler job failed",
+    "summary": "Resolve missing configuration, blocked networks, timeouts, and crawl limits.",
+    "appLink": "/app/automation/jobs",
+    "sections": [
+      {
+        "heading": "Read the preflight result",
+        "paragraphs": [
+          "Missing configuration should appear before the job starts. Open the provided settings or documentation link and rerun the preflight."
+        ],
+        "bullets": [
+          "Invalid or private destination",
+          "Crawler user agent missing",
+          "Timeout or response-size limit",
+          "Robots or access restriction",
+          "DNS or TLS failure",
+          "Page budget exhausted"
+        ]
+      }
+    ]
+  },
+  {
+    "category": "API",
+    "slug": "api/overview",
+    "title": "Commercial API overview",
+    "summary": "Use authenticated customer, licensing, release, billing, and support endpoints.",
+    "sections": [
+      {
+        "heading": "Base path",
+        "code": "/api/v1"
+      },
+      {
+        "heading": "Authentication",
+        "paragraphs": [
+          "Customer portal endpoints use an HTTP-only session cookie. License activation and release-manifest endpoints are public but validated, rate-limited, and cryptographically signed where applicable."
+        ]
+      },
+      {
+        "heading": "Core resources",
+        "bullets": [
+          "/auth",
+          "/licenses",
+          "/releases",
+          "/billing",
+          "/support/tickets",
+          "/leads",
+          "/health"
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Commercial Platform",
+    "slug": "commercial/customer-portal",
+    "title": "Use the customer portal",
+    "summary": "Manage subscriptions, activation keys, installations, downloads, and support from one authenticated portal.",
+    "sections": [
+      {
+        "heading": "Portal areas",
+        "bullets": [
+          "Billing shows the active Stripe subscription and current period.",
+          "Licenses displays edition, entitlements, activation limits, and installation status.",
+          "Downloads lists signed published releases and SHA-256 checksums.",
+          "Support creates and tracks organization-isolated tickets."
+        ]
+      },
+      {
+        "heading": "Access control",
+        "paragraphs": [
+          "Portal data is scoped to the organization stored in the authenticated session. Owners and billing users can manage billing. Owners and administrators can deactivate installations. Platform administrators can inspect all organizations for support and license administration."
+        ]
+      },
+      {
+        "heading": "First login",
+        "steps": [
+          "Open the customer portal sign-in page.",
+          "Sign in with the bootstrap administrator or a registered customer account.",
+          "Confirm the organization name shown in the portal header.",
+          "Open Billing and Licenses to verify commercial readiness."
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Commercial Platform",
+    "slug": "commercial/billing-subscriptions",
+    "title": "Configure billing and subscriptions",
+    "summary": "Connect Stripe Checkout, Customer Portal, and verified webhooks to automatic SearchWeave entitlement issuance.",
+    "sections": [
+      {
+        "heading": "Required Stripe configuration",
+        "bullets": [
+          "Stripe secret key",
+          "Webhook signing secret",
+          "Professional, Agency, and Enterprise recurring price IDs",
+          "A configured Stripe Customer Portal",
+          "The exact public commercial website URL"
+        ]
+      },
+      {
+        "heading": "Webhook endpoint",
+        "paragraphs": [
+          "Configure Stripe to send subscription and checkout events to /api/v1/billing/webhook. SearchWeave verifies the signature against the raw request body and records every event idempotently before changing entitlements."
+        ],
+        "code": "customer.subscription.created\ncustomer.subscription.updated\ncustomer.subscription.deleted\ncheckout.session.completed"
+      },
+      {
+        "heading": "Automatic license synchronization",
+        "steps": [
+          "A customer completes Stripe Checkout.",
+          "Stripe sends a signed subscription event.",
+          "SearchWeave maps the Stripe price or metadata to a commercial plan.",
+          "The central license service creates or updates the encrypted activation key and entitlements.",
+          "The customer retrieves the key from the Licenses page."
+        ],
+        "callout": "Do not create licenses from a browser success redirect. Stripe webhooks are the authoritative subscription source."
+      }
+    ]
+  },
+  {
+    "category": "Commercial Platform",
+    "slug": "commercial/license-administration",
+    "title": "Administer commercial licenses",
+    "summary": "Issue manual licenses, synchronize subscription licenses, and safely control installation activations.",
+    "sections": [
+      {
+        "heading": "License sources",
+        "bullets": [
+          "MANUAL licenses are issued by a platform administrator.",
+          "STRIPE licenses are synchronized from an active subscription.",
+          "BOOTSTRAP licenses are optional and intended for the platform administrator installation."
+        ]
+      },
+      {
+        "heading": "Secret handling",
+        "paragraphs": [
+          "Activation keys are hashed for lookup and separately encrypted with AES-256-GCM for authorized portal display. The Ed25519 private signing key remains only on the central license server. Customer installations receive the public key and signed entitlement document, never the private key."
+        ]
+      },
+      {
+        "heading": "Activation lifecycle",
+        "steps": [
+          "Customer enters an activation key in SearchWeave.",
+          "The installation sends its stable identifier and fingerprint.",
+          "The central service enforces activation limits and returns a signed entitlement document.",
+          "The installation periodically refreshes its entitlement.",
+          "A customer or administrator can deactivate a retired installation from the portal."
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Commercial Platform",
+    "slug": "commercial/release-management",
+    "title": "Publish signed application releases",
+    "summary": "Create update manifests that customer installations can verify before downloading or applying a release.",
+    "sections": [
+      {
+        "heading": "Release requirements",
+        "bullets": [
+          "Semantic application version",
+          "Stable, Early, or Security channel",
+          "Artifact URL",
+          "SHA-256 artifact checksum",
+          "Release notes and optional minimum upgrade version",
+          "Ed25519 release signature"
+        ]
+      },
+      {
+        "heading": "Publish workflow",
+        "steps": [
+          "Build the immutable release artifact.",
+          "Calculate its SHA-256 checksum.",
+          "Create and sign the release manifest.",
+          "Upload the artifact to authenticated or signed storage.",
+          "Create the release record and publish it only after staging verification.",
+          "Confirm it appears in the customer Downloads page and latest-release endpoint."
+        ]
+      },
+      {
+        "heading": "Customer verification",
+        "paragraphs": [
+          "The updater must verify both the checksum and Ed25519 signature before applying a package. A checksum mismatch or invalid signature must stop the update before extraction."
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Administration",
+    "slug": "administration/commercial-installation",
+    "title": "Install the Phase 5 commercial platform",
+    "summary": "Deploy the marketing site, customer portal, commercial API, PostgreSQL database, and reverse proxy with Docker Compose.",
+    "sections": [
+      {
+        "heading": "Preparation",
+        "steps": [
+          "Copy .env.example to .env.",
+          "Generate signing, encryption, and password secrets with npm run keys:generate.",
+          "Set the public website and application URLs.",
+          "Configure PostgreSQL, Stripe, and the bootstrap administrator.",
+          "Run node scripts/check-env.mjs .env.",
+          "Run npm run docs:validate and npm run build."
+        ]
+      },
+      {
+        "heading": "Start services",
+        "code": "docker compose up -d --build\ndocker compose ps\ncurl -fsS http://127.0.0.1:4101/api/v1/health/ready\ncurl -I http://127.0.0.1:4100"
+      },
+      {
+        "heading": "Public exposure",
+        "paragraphs": [
+          "Terminate TLS at Cloudflare or a trusted reverse proxy, forward /api/v1 to the commercial API, restrict CORS to exact HTTPS origins, and keep PostgreSQL inaccessible from the public network."
+        ],
+        "callout": "Keep LICENSE_PRIVATE_KEY, RELEASE_PRIVATE_KEY, and LICENSE_KEY_ENCRYPTION_KEY outside source control and ordinary support bundles."
+      }
+    ]
+  },
+  {
+    "category": "Troubleshooting",
+    "slug": "troubleshooting/billing-webhook",
+    "title": "Fix billing webhook and license issuance problems",
+    "summary": "Diagnose Stripe signature errors, unmapped prices, duplicate events, and subscriptions that do not create a license.",
+    "sections": [
+      {
+        "heading": "Signature verification failed",
+        "bullets": [
+          "Confirm the webhook secret belongs to the exact endpoint.",
+          "Ensure the reverse proxy forwards the raw body unchanged.",
+          "Do not parse and re-serialize the body before Stripe verification.",
+          "Check that the stripe-signature header reaches the API."
+        ]
+      },
+      {
+        "heading": "Subscription has no plan",
+        "paragraphs": [
+          "Set plan metadata during Checkout or configure STRIPE_PRICE_PROFESSIONAL, STRIPE_PRICE_AGENCY, and STRIPE_PRICE_ENTERPRISE to match the live recurring prices."
+        ]
+      },
+      {
+        "heading": "Inspect processing status",
+        "paragraphs": [
+          "Every Stripe event is stored with PROCESSING, PROCESSED, or FAILED status. Failed events retain a sanitized error and can be retried safely because the event identifier is idempotent."
+        ],
+        "callout": "A repeated PROCESSED event is acknowledged without creating another license."
+      }
+    ]
+  }
+]

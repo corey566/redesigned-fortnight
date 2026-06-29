@@ -1,0 +1,9 @@
+Add these imports to api/src/app.module.ts:
+
+import { LicenseModule } from "./platform/license/license.module";
+import { ReadinessModule } from "./platform/readiness/readiness.module";
+
+Then add these modules to the imports array:
+
+LicenseModule,
+ReadinessModule,

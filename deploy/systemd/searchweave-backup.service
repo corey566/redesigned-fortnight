@@ -1,0 +1,9 @@
+[Unit]
+Description=SearchWeave Phase 5 commercial database backup
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/searchweave-phase5-production
+ExecStart=/opt/searchweave-phase5-production/scripts/backup.sh

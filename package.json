@@ -1,0 +1,45 @@
+{
+  "name": "searchweave-phase5-platform",
+  "version": "5.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @searchweave/commercial-api & npm run dev --workspace @searchweave/commercial-web",
+    "build": "npm run build --workspace @searchweave/contracts && npm run build --workspace @searchweave/commercial-api && npm run build --workspace @searchweave/commercial-web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "docs:validate": "node scripts/validate-docs.mjs",
+    "compose:up": "docker compose up -d --build",
+    "compose:down": "docker compose down",
+    "keys:generate": "node scripts/generate-license-keys.mjs",
+    "release:sign": "node scripts/sign-release.mjs",
+    "smoke:http": "node scripts/http-smoke.mjs",
+    "test:commercial": "npm run build --workspace @searchweave/commercial-api && node scripts/test-commercial-stack.mjs",
+    "db:contract": "node scripts/validate-database-contract.mjs",
+    "test:web-http": "npm run build --workspace @searchweave/commercial-web && node scripts/test-web-http.mjs",
+    "test:phase5": "npm run docs:validate && npm run db:contract && npm run typecheck && npm run typecheck:overlay && npm run build && npm run test:commercial:run && npm run test:overlay-license && npm run test:web-http:run",
+    "test:api-e2e": "bash scripts/run-api-e2e.sh",
+    "typecheck:overlay": "tsc -p integration/searchweave-readiness-overlay/tsconfig.api.json --noEmit && tsc -p integration/searchweave-readiness-overlay/tsconfig.web.json",
+    "test:overlay-license": "tsc -p integration/searchweave-readiness-overlay/tsconfig.api.json && node scripts/test-readiness-license-client.mjs",
+    "test:commercial:run": "node scripts/test-commercial-stack.mjs",
+    "test:web-http:run": "node scripts/test-web-http.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.4.1",
+    "@electric-sql/pglite-socket": "^0.1.1",
+    "@playwright/test": "1.58.2",
+    "typescript": "5.9.2"
+  },
+  "overrides": {
+    "lodash": "4.18.1",
+    "multer": "2.2.0",
+    "postcss": "8.5.16",
+    "@hono/node-server": "1.19.13"
+  }
+}

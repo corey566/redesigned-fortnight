@@ -1,0 +1,11 @@
+In the authenticated React root or application layout:
+
+import { ReadinessProvider } from "./features/readiness/ReadinessProvider";
+import { ReadinessBanner } from "./features/readiness/ReadinessBanner";
+
+Wrap the application:
+
+<ReadinessProvider>
+  <ReadinessBanner />
+  <ExistingApplication />
+</ReadinessProvider>

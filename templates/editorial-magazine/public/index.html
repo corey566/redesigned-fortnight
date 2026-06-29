@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="{{SITE_LANGUAGE}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{SITE_NAME}} — {{SITE_TAGLINE}}</title>
+  <meta name="description" content="{{SITE_TAGLINE}}">
+  <link rel="canonical" href="{{SITE_URL}}/">
+  <link rel="icon" href="data:image/svg+xml;base64,{{FAVICON_SVG}}">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"{{SITE_NAME}}","url":"{{SITE_URL}}/","description":"{{SITE_TAGLINE}}"}</script>
+</head>
+<body>
+  <header class="shell nav">
+    <a class="brand" href="/" aria-label="{{SITE_NAME}} home"><img src="data:image/svg+xml;base64,{{LOGO_SVG}}" alt="{{SITE_NAME}}"></a>
+    <nav aria-label="Primary"><a href="#topics">Topics</a><a href="#latest">Latest</a><a href="#about">About</a></nav>
+  </header>
+  <main>
+    <section class="shell hero">
+      <p class="eyebrow">Independent editorial</p>
+      <h1>{{SITE_NAME}}</h1>
+      <p class="lead">{{SITE_TAGLINE}}</p>
+      <p class="description">Analysis, explainers and timely stories designed for thoughtful readers.</p>
+      <a class="button" href="#latest">Explore {{SITE_TOPIC}}</a>
+    </section>
+    <section class="shell" id="topics">
+      <div class="section-head"><div><p class="eyebrow">Organized for clarity</p><h2>Latest stories</h2></div><a href="#latest">View all</a></div>
+      <div class="cards">
+        <article><span>01</span><h3>Essential guide</h3><p>A clear starting point for readers exploring {{SITE_TOPIC}}.</p></article>
+        <article><span>02</span><h3>Detailed reference</h3><p>Structured information with transparent sources and practical context.</p></article>
+        <article><span>03</span><h3>Latest updates</h3><p>Recently reviewed material, kept accurate and useful over time.</p></article>
+      </div>
+    </section>
+    <section class="shell latest" id="latest">
+      <div><p class="eyebrow">Editorial workflow ready</p><h2>Built for useful content</h2><p>Connect this template to Strapi or a static publishing workflow. Articles, images, schema, sitemaps and internal links can be managed from the SEO control plane.</p></div>
+      <aside><strong>Quality principles</strong><ul><li>Original, people-first information</li><li>Visible update and source history</li><li>Accessible, responsive presentation</li></ul></aside>
+    </section>
+  </main>
+  <footer class="shell" id="about"><p>© {{SITE_NAME}} · Independent resource for {{SITE_TOPIC}}</p></footer>
+</body>
+</html>

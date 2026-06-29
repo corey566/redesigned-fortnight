@@ -1,0 +1,38 @@
+{
+  "slug": "documentation-portal",
+  "version": "1.0.0",
+  "deployment": "docker-compose",
+  "cms": [
+    "strapi",
+    "static-json"
+  ],
+  "features": [
+    "responsive",
+    "sitemap",
+    "robots",
+    "schema",
+    "analytics-hooks",
+    "brand-tokens",
+    "image-optimization"
+  ],
+  "requiredEnv": [],
+  "healthPath": "/health",
+  "runtime": "nginx-static",
+  "proxy": "caddy-docker-proxy",
+  "requiredPlaceholders": [
+    "SITE_NAME",
+    "SITE_TAGLINE",
+    "SITE_HOSTNAME",
+    "SITE_URL",
+    "SITE_TOPIC",
+    "SITE_LANGUAGE",
+    "PRIMARY_COLOR",
+    "SECONDARY_COLOR",
+    "ACCENT_COLOR",
+    "BACKGROUND_COLOR",
+    "SURFACE_COLOR",
+    "TEXT_COLOR",
+    "LOGO_SVG",
+    "FAVICON_SVG"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@prisma/client": ["validation/prisma-client.d.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "validation/**/*.d.ts"],
+  "exclude": ["node_modules", "dist"]
+}

@@ -1,0 +1,19 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import { AdminShell } from "@/components/AdminShell";
+import { useAdminIdentity } from "@/components/AdminGate";
+import { PortalLoading } from "@/components/PortalGate";
+import { apiRequest } from "@/lib/api";
+
+interface Release { id: string; version: string; channel: string; artifactUrl: string; artifactSha256: string; notes: string; isPublished: boolean; publishedAt?: string; createdAt: string; }
+export default function ReleasesAdminPage() {
+  const { identity, loading } = useAdminIdentity(); const [rows, setRows] = useState<Release[]>([]); const [message, setMessage] = useState("");
+  const [form, setForm] = useState({ version: "", channel: "STABLE", artifactUrl: "", artifactSha256: "", notes: "", minimumVersion: "", publish: true });
+  async function load(){ setRows(await apiRequest<Release[]>("/releases")); }
+  useEffect(()=>{ if(identity?.user.isPlatformAdmin) load().catch((e)=>setMessage(e.message)); },[identity]);
+  async function submit(event: FormEvent){ event.preventDefault(); setMessage(""); try{ await apiRequest("/releases",{method:"POST",body:JSON.stringify({...form,minimumVersion:form.minimumVersion||undefined})}); setMessage("Release manifest signed and created."); setForm({...form,version:"",artifactUrl:"",artifactSha256:"",notes:""}); await load(); }catch(e){setMessage(e instanceof Error?e.message:"Unable to create release.");}}
+  async function publish(id:string){ try{ await apiRequest(`/releases/${id}/publish`,{method:"POST"}); await load(); }catch(e){setMessage(e instanceof Error?e.message:"Unable to publish release.");}}
+  if(loading||!identity?.user.isPlatformAdmin)return <AdminShell><PortalLoading/></AdminShell>;
+  return <AdminShell><div className="portal-top"><div><span className="eyebrow">Distribution</span><h1 style={{fontSize:"2.8rem",marginTop:8}}>Signed releases</h1></div></div>{message&&<div className="notice" style={{marginBottom:22}}>{message}</div>}<form className="card form" onSubmit={submit}><h2>Create release manifest</h2><div className="grid-2"><div className="field"><label>Version</label><input placeholder="5.1.0" value={form.version} onChange={(e)=>setForm({...form,version:e.target.value})} required/></div><div className="field"><label>Channel</label><select value={form.channel} onChange={(e)=>setForm({...form,channel:e.target.value})}><option>STABLE</option><option>EARLY</option><option>SECURITY</option></select></div></div><div className="field"><label>Artifact URL</label><input type="url" value={form.artifactUrl} onChange={(e)=>setForm({...form,artifactUrl:e.target.value})} required/></div><div className="field"><label>SHA-256</label><input value={form.artifactSha256} onChange={(e)=>setForm({...form,artifactSha256:e.target.value.toLowerCase()})} minLength={64} maxLength={64} required/></div><div className="field"><label>Minimum compatible version</label><input value={form.minimumVersion} onChange={(e)=>setForm({...form,minimumVersion:e.target.value})}/></div><div className="field"><label>Release notes</label><textarea rows={6} value={form.notes} onChange={(e)=>setForm({...form,notes:e.target.value})} required/></div><label><input type="checkbox" checked={form.publish} onChange={(e)=>setForm({...form,publish:e.target.checked})}/> Publish immediately</label><button className="btn btn-primary">Sign and create release</button></form><div className="table-wrap" style={{marginTop:28}}><table><thead><tr><th>Version</th><th>Channel</th><th>Status</th><th>Published</th><th/></tr></thead><tbody>{rows.map((row)=><tr key={row.id}><td>{row.version}</td><td>{row.channel}</td><td>{row.isPublished?"Published":"Draft"}</td><td>{row.publishedAt?new Date(row.publishedAt).toLocaleString():"—"}</td><td>{!row.isPublished&&<button className="btn btn-secondary" onClick={()=>publish(row.id)}>Publish</button>}</td></tr>)}</tbody></table></div></AdminShell>;
+}

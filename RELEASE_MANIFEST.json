@@ -1,0 +1,73 @@
+{
+  "product": "SearchWeave OS",
+  "subtitle": "Autonomous SEO Intelligence",
+  "version": "0.5.0",
+  "phase": 4,
+  "builtAt": "2026-06-28",
+  "author": {
+    "name": "Mohamed Yazeed Faumy",
+    "linkedin": "https://www.linkedin.com/in/yazeed-faumy-cassim-189278262/",
+    "github": "https://github.com/corey566"
+  },
+  "fileCount": 278,
+  "prismaModels": 43,
+  "prismaEnums": 19,
+  "migrations": 3,
+  "templates": 6,
+  "fixes": [
+    "Twenty Prisma-generated TypeScript errors repaired",
+    "JSON writes normalized before Prisma input",
+    "Nullable JSON updates no longer write ambiguous top-level null",
+    "Content-status filters validated against supported enum values",
+    "Command and deployment status inference narrowed",
+    "Production Prisma/Nest validation added to the release validator",
+    "Docker npm cache mounts added for faster repeat builds"
+  ],
+  "validation": {
+    "apiStrictContractTypecheck": "passed",
+    "remoteAgentProductionBuild": "passed",
+    "webTypecheck": "passed",
+    "webProductionBuild": "passed",
+    "structureAndYaml": "passed",
+    "prismaJsonContractChecks": "passed",
+    "prismaGenerateInCurrentEnvironment": "blocked-by-Prisma-binary-host-DNS",
+    "targetServerPrismaProductionBuild": "required",
+    "dockerImageBuild": "target-server-required",
+    "liveConnectorTests": "credentials-required"
+  },
+  "coreChecksums": {
+    "README.md": "33ac7cbcbc4e8f5e822375596b992093a14dea1c47eaf1b7a5169e4598fcf3ff",
+    "LICENSE": "42a639538f3b7ff845f723e03b4bc61c22e40dd4c180eb648bd8e674e7da5508",
+    "docker-compose.yml": "8224c86bdb88e47ca2d0301957d18cbc46064c9c11e8dd1b9fdda09356f4bc36",
+    "api/Dockerfile": "c77a9c310a56deb47dfe17ec45ddf25924f6110f7303f80631899fcedb0ba51d",
+    "api/package-lock.json": "d69720996f4b368c2213c4e46626161e58a9cec1b10bbf0b654cb84a796ac532",
+    "api/prisma/schema.prisma": "adf0db42f14d1deba48689c7ed96a563f1740240cbe34ec7dd7e53ddd448969a",
+    "api/src/common/prisma-json.ts": "d0cef1fa56c40340550fe3bb7fcef5506aa801675b746701d38d91cafb763d83",
+    "api/src/audit/audit.service.ts": "25688b71164331d5cb2871346c7ec976c4d6bfe4c79364c3f224e821883e2c34",
+    "api/src/content/content-refresh.service.ts": "5e2756a580ccb7f1ec9796f4fec4b024b13a2f21c41a39707478c8b0ad5d0c40",
+    "api/src/infrastructure/infrastructure.service.ts": "978f8905a52d43ff3799d59304abd43d2cc582418d333fc3e4d5b23750eb23b2",
+    "api/src/integrations/strapi.service.ts": "8a4b61cb34404c2bd33de5646a082aedd1a65594a419e42bf4ce97acb60706d9",
+    "api/src/jobs/jobs.service.ts": "9a845c058035019bd20e46b5c80a3785320ce133948e99e148e97508f01d7dcd",
+    "api/validation/prisma-client.d.ts": "ff82eb1e07bc35a3f4bbf3463b5eb84502234a297b843099f51231639e6da5fb",
+    "remote-agent/package-lock.json": "ad27584c85b0afba325ae8d1c1790b35197beb5818bc3c0f6db02ad4d1ff5a38",
+    "web/package-lock.json": "0a4008e4ff691b43bb8876682287d4c8939dbc9a8945cb93d5d1b7ccf177b0fa",
+    "web/src/app/app.tsx": "62455987c68527bd103ee3f918f0d693685fc7cde0b85bb4c36f3e0ff6ba5e81",
+    "web/src/styles.css": "caa440073f501c06b85cd4430c047cac35cbbc287a17054f45baec82ea87fb89",
+    "web/nginx.conf": "d92e2b6e0358c9c09d225ba17aab1933c7bc4b28c60e47771071d162098052c9",
+    "scripts/install.sh": "5d10d42bd2c83a80e017f1d35a631576d1a9c69d66cd909d1cd434fc0a0fe1d9",
+    "scripts/validate-release.sh": "540c20d0296bb3397c746f715ddd4a76252c82abc63531a69440e38fa4a4ece9",
+    "scripts/validate_structure.py": "eff0680a238d67d65aa9ff88fd8fa43427c2fd078c86579df2ec4e9e48a7d53a"
+  },
+  "archiveIntegrity": "verified",
+  "releaseType": "installation-reliability",
+  "installation": {
+    "hostDependencies": [
+      "Docker Engine",
+      "Docker Compose plugin",
+      "OpenSSL"
+    ],
+    "hostNpmRequired": false,
+    "localAiDefault": false,
+    "command": "sudo ./scripts/install.sh"
+  }
+}

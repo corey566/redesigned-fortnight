@@ -1,0 +1,1118 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+  SEO_MANAGER
+  CONTENT_MANAGER
+  REVIEWER
+  ANALYST
+  VIEWER
+}
+
+enum AutonomyMode {
+  ADVISORY
+  APPROVAL
+  CONTROLLED
+  AUTONOMOUS
+}
+
+enum SiteType {
+  MAIN
+  NICHE_ROOT
+  NICHE_SUBDOMAIN
+}
+
+enum SiteStatus {
+  DRAFT
+  CONNECTING
+  ACTIVE
+  PAUSED
+  DEPLOYING
+  ERROR
+  ARCHIVED
+}
+
+enum CompetitorStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum OpportunityType {
+  CONTENT_GAP
+  CONTENT_REFRESH
+  INTERNAL_LINK
+  TECHNICAL_SEO
+  METADATA
+  IMAGE
+  SCHEMA
+  NICHE_SITE
+  BACKLINK_EARNED
+}
+
+enum OpportunityStatus {
+  NEW
+  REVIEWED
+  APPROVED
+  IN_PROGRESS
+  COMPLETED
+  REJECTED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ContentStatus {
+  IDEA
+  BRIEF
+  DRAFT
+  REVIEW
+  APPROVED
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum RunStatus {
+  QUEUED
+  RUNNING
+  WAITING_APPROVAL
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum IntegrationStatus {
+  DISCONNECTED
+  CONNECTING
+  CONNECTED
+  DEGRADED
+  ERROR
+}
+
+enum IntegrationType {
+  STRAPI
+  GOOGLE_SEARCH_CONSOLE
+  GOOGLE_ANALYTICS
+  CLOUDFLARE
+  BING_WEBMASTER
+  INDEXNOW
+  GITHUB
+  SMTP
+  WEBHOOK
+  OBJECT_STORAGE
+  PEXELS
+  UNSPLASH
+  PIXABAY
+  COMFYUI
+  STABLE_DIFFUSION
+  OPENAI_IMAGE
+  S3_COMPATIBLE
+  SITE_VERIFICATION
+  CUSTOM
+}
+
+enum AiProviderType {
+  INTERNAL_OLLAMA
+  OLLAMA
+  OPENAI
+  ANTHROPIC
+  GEMINI
+  OPENAI_COMPATIBLE
+}
+
+enum MessageRole {
+  SYSTEM
+  USER
+  ASSISTANT
+  TOOL
+}
+
+enum RiskLevel {
+  READ
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+  EXECUTED
+  FAILED
+}
+
+enum ServerStatus {
+  PENDING
+  ONLINE
+  OFFLINE
+  DEGRADED
+  REVOKED
+}
+
+enum AgentCommandType {
+  HEALTH_CHECK
+  READ_LOGS
+  DOCKER_COMPOSE_PULL
+  DOCKER_COMPOSE_UP
+  DOCKER_COMPOSE_RESTART
+  VERIFY_HTTP
+  APPLY_SITE_DEPLOYMENT
+  CREATE_SITE_SNAPSHOT
+  RESTORE_SITE_SNAPSHOT
+  STOP_SITE_DEPLOYMENT
+  PROVISION_REVERSE_PROXY
+}
+
+enum CommandStatus {
+  QUEUED
+  CLAIMED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+model User {
+  id            String                @id @default(uuid())
+  email         String                @unique
+  passwordHash  String
+  name          String
+  role          UserRole              @default(OWNER)
+  disabled      Boolean               @default(false)
+  memberships   WorkspaceMembership[]
+  conversations AgentConversation[]
+  approvals     Approval[]            @relation("ApprovalRequester")
+  oauthStates   OAuthState[]
+  auditLogs     AuditLog[]
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+}
+
+model Workspace {
+  id                    String                @id @default(uuid())
+  projectId             String?               @unique
+  name                  String
+  slug                  String                @unique
+  timezone              String                @default("Asia/Colombo")
+  autonomyMode          AutonomyMode          @default(CONTROLLED)
+  automationPaused      Boolean               @default(false)
+  allowHighRiskAuto     Boolean               @default(false)
+  settings              Json                  @default("{}")
+  memberships           WorkspaceMembership[]
+  sites                 Site[]
+  competitors           Competitor[]
+  opportunities         Opportunity[]
+  integrations          Integration[]
+  aiProviders           AiProvider[]
+  workflows             Workflow[]
+  jobs                  JobRecord[]
+  conversations         AgentConversation[]
+  approvals             Approval[]
+  servers               Server[]
+  auditLogs             AuditLog[]
+  documentationPages    DocumentationPage[]
+  templates             SiteTemplate[]
+  crawlRuns             CrawlRun[]
+  integrationSyncRuns   IntegrationSyncRun[]
+  searchMetrics         SearchMetric[]
+  analyticsMetrics      AnalyticsMetric[]
+  urlInspections        UrlInspection[]
+  mediaAssets           MediaAsset[]
+  oauthStates           OAuthState[]
+  onboarding            OnboardingProgress?
+  semanticDocuments     SemanticDocument[]
+  domainPlans           DomainPlan[]
+  brandKits             BrandKit[]
+  seoExperiments        SeoExperiment[]
+  learningProfile       LearningProfile?
+  domains               Domain[]
+  imageRequests         ImageRequest[]
+  internalLinkSuggestions InternalLinkSuggestion[]
+  renderedPageChecks    RenderedPageCheck[]
+  siteVerifications     SiteVerification[]
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+}
+
+model WorkspaceMembership {
+  id          String    @id @default(uuid())
+  workspaceId String
+  userId      String
+  role        UserRole
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+}
+
+model Site {
+  id             String           @id @default(uuid())
+  workspaceId    String
+  domainId       String?
+  name           String
+  url            String
+  hostname       String
+  type           SiteType         @default(MAIN)
+  status         SiteStatus       @default(DRAFT)
+  isPrimary      Boolean          @default(false)
+  topic          String?
+  language       String           @default("en")
+  country        String?
+  metadata       Json             @default("{}")
+  workspace      Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  domain         Domain?           @relation(fields: [domainId], references: [id], onDelete: SetNull)
+  cmsConnection  CmsConnection?
+  contentItems   ContentItem[]
+  crawlRuns      CrawlRun[]
+  opportunities  Opportunity[]
+  deployments    SiteDeployment[]
+  searchMetrics  SearchMetric[]
+  analyticsMetrics AnalyticsMetric[]
+  urlInspections UrlInspection[]
+  mediaAssets    MediaAsset[]
+  semanticDocuments SemanticDocument[]
+  domainPlans    DomainPlan[]
+  brandKits      BrandKit[]
+  seoExperiments SeoExperiment[]
+  imageRequests ImageRequest[]
+  internalLinkSuggestions InternalLinkSuggestion[]
+  renderedPageChecks RenderedPageCheck[]
+  siteVerifications SiteVerification[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@unique([workspaceId, url])
+  @@index([workspaceId, status])
+  @@index([domainId])
+}
+
+model CmsConnection {
+  id                  String            @id @default(uuid())
+  siteId              String            @unique
+  provider            String            @default("strapi")
+  baseUrl             String
+  contentTypeUid      String            @default("blogs")
+  version             String            @default("5")
+  apiTokenEncrypted   String
+  fieldMapping        Json
+  settings            Json              @default("{}")
+  status              IntegrationStatus @default(CONNECTING)
+  lastCheckedAt       DateTime?
+  lastError           String?
+  site                Site              @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+}
+
+model Competitor {
+  id          String           @id @default(uuid())
+  workspaceId String
+  name        String
+  domain      String
+  status      CompetitorStatus @default(ACTIVE)
+  kind        String           @default("search")
+  country     String?
+  language    String           @default("en")
+  notes       String?
+  workspace   Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  crawlRuns   CrawlRun[]
+  opportunities Opportunity[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@unique([workspaceId, domain])
+  @@index([workspaceId, status])
+}
+
+model ContentItem {
+  id            String          @id @default(uuid())
+  siteId        String
+  externalId    String?
+  documentId    String?
+  slug          String
+  title         String
+  summary       String?
+  bodyText      String?
+  bodyJson      Json?
+  seo           Json            @default("{}")
+  media         Json            @default("[]")
+  status        ContentStatus   @default(DRAFT)
+  sourceHash    String?
+  qualityReport Json?
+  lastSyncedAt  DateTime?
+  site          Site            @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  revisions     ContentRevision[]
+  mediaAssets   MediaAsset[]
+  semanticDocuments SemanticDocument[]
+  seoExperiments SeoExperiment[]
+  imageRequests ImageRequest[]
+  internalLinkSuggestionsAsSource InternalLinkSuggestion[] @relation("InternalLinkSource")
+  internalLinkSuggestionsAsTarget InternalLinkSuggestion[] @relation("InternalLinkTarget")
+  renderedPageChecks RenderedPageCheck[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@unique([siteId, slug])
+  @@index([siteId, status])
+}
+
+model ContentRevision {
+  id            String      @id @default(uuid())
+  contentItemId String
+  version       Int
+  title         String
+  bodyText      String?
+  bodyJson      Json?
+  seo           Json        @default("{}")
+  qualityReport Json?
+  changeReason  String?
+  contentItem   ContentItem @relation(fields: [contentItemId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+
+  @@unique([contentItemId, version])
+}
+
+model CrawlRun {
+  id           String      @id @default(uuid())
+  workspaceId  String
+  siteId       String?
+  competitorId String?
+  targetUrl    String
+  status       RunStatus   @default(QUEUED)
+  maxPages     Int         @default(100)
+  pagesCrawled Int         @default(0)
+  metrics      Json        @default("{}")
+  error        String?
+  startedAt    DateTime?
+  finishedAt   DateTime?
+  workspace    Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  site         Site?       @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  competitor   Competitor? @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+  pages        CrawlPage[]
+  createdAt    DateTime    @default(now())
+
+  @@index([workspaceId, status])
+  @@index([siteId])
+  @@index([competitorId])
+}
+
+model CrawlPage {
+  id              String   @id @default(uuid())
+  crawlRunId      String
+  url             String
+  statusCode      Int
+  title           String?
+  metaDescription String?
+  canonical       String?
+  h1              String?
+  headings        Json     @default("[]")
+  wordCount       Int      @default(0)
+  internalLinks   Json     @default("[]")
+  externalLinks   Json     @default("[]")
+  images          Json     @default("[]")
+  structuredData  Json     @default("[]")
+  contentHash     String?
+  responseMs      Int?
+  crawlRun        CrawlRun @relation(fields: [crawlRunId], references: [id], onDelete: Cascade)
+  createdAt       DateTime @default(now())
+
+  @@unique([crawlRunId, url])
+  @@index([crawlRunId, statusCode])
+}
+
+model Opportunity {
+  id           String            @id @default(uuid())
+  workspaceId  String
+  siteId       String?
+  competitorId String?
+  type         OpportunityType
+  status       OpportunityStatus @default(NEW)
+  priority     Priority          @default(MEDIUM)
+  title        String
+  reason       String
+  score        Int
+  evidence     Json              @default("{}")
+  actionPlan   Json              @default("{}")
+  workspace    Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  site         Site?             @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  competitor   Competitor?       @relation(fields: [competitorId], references: [id], onDelete: SetNull)
+  seoExperiments SeoExperiment[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([workspaceId, status, priority])
+  @@index([siteId])
+}
+
+model Integration {
+  id               String            @id @default(uuid())
+  workspaceId      String
+  type             IntegrationType
+  provider         String
+  name             String
+  status           IntegrationStatus @default(DISCONNECTED)
+  config           Json              @default("{}")
+  secretsEncrypted String?
+  lastSyncAt       DateTime?
+  lastError        String?
+  workspace        Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  syncRuns         IntegrationSyncRun[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@unique([workspaceId, type, name])
+  @@index([workspaceId, status])
+}
+
+model AiProvider {
+  id              String         @id @default(uuid())
+  workspaceId     String
+  type            AiProviderType
+  name            String
+  baseUrl         String?
+  model           String
+  embeddingModel  String?
+  apiKeyEncrypted String?
+  isDefault       Boolean        @default(false)
+  enabled         Boolean        @default(true)
+  config          Json           @default("{}")
+  workspace       Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@unique([workspaceId, name])
+  @@index([workspaceId, enabled, isDefault])
+}
+
+model AgentConversation {
+  id          String         @id @default(uuid())
+  workspaceId String
+  userId      String
+  title       String
+  context     Json           @default("{}")
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages    AgentMessage[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([workspaceId, userId, updatedAt])
+}
+
+model AgentMessage {
+  id             String            @id @default(uuid())
+  conversationId String
+  role           MessageRole
+  content        String
+  toolCallId     String?
+  toolCalls      Json?
+  provider       String?
+  model          String?
+  usage          Json?
+  conversation   AgentConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime          @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model Workflow {
+  id          String        @id @default(uuid())
+  workspaceId String
+  name        String
+  description String?
+  enabled     Boolean       @default(true)
+  triggerType String
+  schedule    String?
+  definition  Json
+  lastRunAt   DateTime?
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  runs        WorkflowRun[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([workspaceId, name])
+}
+
+model WorkflowRun {
+  id          String    @id @default(uuid())
+  workflowId  String
+  status      RunStatus @default(QUEUED)
+  input       Json      @default("{}")
+  output      Json?
+  error       String?
+  startedAt   DateTime?
+  finishedAt  DateTime?
+  workflow    Workflow  @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@index([workflowId, status])
+}
+
+model JobRecord {
+  id          String    @id @default(uuid())
+  workspaceId String
+  type        String
+  queueJobId  String?
+  status      RunStatus @default(QUEUED)
+  progress    Int       @default(0)
+  payload     Json
+  result      Json?
+  error       String?
+  startedAt   DateTime?
+  finishedAt  DateTime?
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([workspaceId, status, createdAt])
+}
+
+model Approval {
+  id            String         @id @default(uuid())
+  workspaceId   String
+  requestedById String
+  actionType    String
+  targetType    String?
+  targetId      String?
+  riskLevel     RiskLevel
+  status        ApprovalStatus @default(PENDING)
+  reason        String
+  payload       Json
+  result        Json?
+  expiresAt     DateTime?
+  decidedAt     DateTime?
+  workspace     Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  requestedBy   User           @relation("ApprovalRequester", fields: [requestedById], references: [id], onDelete: Cascade)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([workspaceId, status, createdAt])
+}
+
+model Server {
+  id               String          @id @default(uuid())
+  workspaceId      String
+  name             String
+  hostname         String
+  status           ServerStatus    @default(PENDING)
+  agentTokenHash   String
+  commandSecretEncrypted String
+  publicKey        String?
+  capabilities     Json            @default("{}")
+  metrics          Json            @default("{}")
+  managedRoot      String          @default("/opt/seo-sites")
+  lastSeenAt       DateTime?
+  workspace        Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  commands         AgentCommand[]
+  deployments      SiteDeployment[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@unique([workspaceId, hostname])
+  @@index([workspaceId, status])
+}
+
+model AgentCommand {
+  id          String           @id @default(uuid())
+  serverId    String
+  type        AgentCommandType
+  status      CommandStatus    @default(QUEUED)
+  payload     Json             @default("{}")
+  result      Json?
+  error       String?
+  signature   String
+  claimedAt   DateTime?
+  finishedAt  DateTime?
+  server      Server           @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([serverId, status, createdAt])
+}
+
+model SiteTemplate {
+  id          String           @id @default(uuid())
+  workspaceId String?
+  name        String
+  slug        String
+  category    String
+  version     String
+  description String
+  manifest    Json
+  enabled     Boolean          @default(true)
+  workspace   Workspace?       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  deployments SiteDeployment[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@unique([workspaceId, slug, version])
+  @@index([enabled, category])
+}
+
+model SiteDeployment {
+  id          String       @id @default(uuid())
+  siteId      String
+  serverId    String
+  templateId  String
+  status      RunStatus    @default(QUEUED)
+  hostname    String
+  manifest    Json
+  signature   String?
+  activatedAt DateTime?
+  result      Json?
+  error       String?
+  site        Site         @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  server      Server       @relation(fields: [serverId], references: [id], onDelete: Restrict)
+  template    SiteTemplate @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  snapshots   DeploymentSnapshot[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([siteId, status])
+  @@index([serverId, status])
+}
+
+model DocumentationPage {
+  id          String     @id @default(uuid())
+  workspaceId String?
+  slug        String
+  title       String
+  category    String
+  bodyMarkdown String
+  sortOrder   Int        @default(0)
+  published   Boolean    @default(true)
+  workspace   Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@unique([workspaceId, slug])
+  @@index([category, sortOrder])
+}
+
+model OAuthState {
+  id              String    @id @default(uuid())
+  workspaceId     String
+  userId          String
+  provider        String
+  integrationName String
+  stateHash       String    @unique
+  scopes          Json      @default("[]")
+  returnUrl        String?
+  expiresAt       DateTime
+  consumedAt      DateTime?
+  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt       DateTime  @default(now())
+
+  @@index([workspaceId, provider, expiresAt])
+}
+
+model IntegrationSyncRun {
+  id            String      @id @default(uuid())
+  workspaceId   String
+  integrationId String
+  operation     String
+  status        RunStatus   @default(QUEUED)
+  input         Json        @default("{}")
+  metrics       Json        @default("{}")
+  error         String?
+  startedAt     DateTime?
+  finishedAt    DateTime?
+  workspace     Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  integration   Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+
+  @@index([workspaceId, status, createdAt])
+  @@index([integrationId, createdAt])
+}
+
+model SearchMetric {
+  id           String    @id @default(uuid())
+  workspaceId  String
+  siteId       String
+  source       String    @default("google_search_console")
+  date         DateTime  @db.Date
+  dimensionKey String
+  dimensions   Json      @default("{}")
+  clicks       Float     @default(0)
+  impressions  Float     @default(0)
+  ctr          Float     @default(0)
+  position     Float     @default(0)
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  site         Site      @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([siteId, source, date, dimensionKey])
+  @@index([workspaceId, date])
+  @@index([siteId, date])
+}
+
+model AnalyticsMetric {
+  id           String    @id @default(uuid())
+  workspaceId  String
+  siteId       String
+  source       String    @default("google_analytics")
+  date         DateTime  @db.Date
+  dimensionKey String
+  dimensions   Json      @default("{}")
+  metrics      Json      @default("{}")
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  site         Site      @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([siteId, source, date, dimensionKey])
+  @@index([workspaceId, date])
+  @@index([siteId, date])
+}
+
+model UrlInspection {
+  id              String    @id @default(uuid())
+  workspaceId     String
+  siteId          String
+  inspectedUrl    String
+  verdict         String?
+  coverageState   String?
+  indexingState   String?
+  robotsTxtState  String?
+  lastCrawlTime   DateTime?
+  pageFetchState  String?
+  googleCanonical String?
+  userCanonical   String?
+  raw             Json      @default("{}")
+  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  site            Site      @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  inspectedAt     DateTime  @default(now())
+
+  @@index([workspaceId, inspectedAt])
+  @@index([siteId, inspectedUrl, inspectedAt])
+}
+
+model MediaAsset {
+  id             String       @id @default(uuid())
+  workspaceId    String
+  siteId         String
+  contentItemId  String?
+  provider       String       @default("strapi")
+  sourceType     String       @default("OWNED")
+  externalId     String?
+  name           String
+  url            String
+  mimeType       String?
+  sizeBytes      Int?
+  width          Int?
+  height         Int?
+  alternativeText String?
+  caption        String?
+  license        Json         @default("{}")
+  attribution    Json         @default("{}")
+  provenance     Json         @default("{}")
+  checksum       String?
+  qualityScore   Int?
+  workspace      Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  site           Site         @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  contentItem    ContentItem? @relation(fields: [contentItemId], references: [id], onDelete: SetNull)
+  imageRequests  ImageRequest[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([workspaceId, createdAt])
+  @@index([siteId, contentItemId])
+}
+
+model AuditLog {
+  id          String     @id @default(uuid())
+  workspaceId String?
+  userId      String?
+  action      String
+  entityType  String?
+  entityId    String?
+  metadata    Json       @default("{}")
+  ipAddress   String?
+  workspace   Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  user        User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt   DateTime   @default(now())
+
+  @@index([workspaceId, createdAt])
+  @@index([userId, createdAt])
+}
+
+
+model Domain {
+  id             String    @id @default(uuid())
+  workspaceId    String
+  parentDomainId String?
+  hostname       String
+  status         String    @default("AVAILABLE")
+  provider       String?
+  dnsZoneId      String?
+  registrar      String?
+  expiresAt      DateTime?
+  metadata       Json      @default("{}")
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  parentDomain   Domain?   @relation("DomainHierarchy", fields: [parentDomainId], references: [id], onDelete: SetNull)
+  subdomains     Domain[]  @relation("DomainHierarchy")
+  sites          Site[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([workspaceId, hostname])
+  @@index([workspaceId, status])
+  @@index([parentDomainId])
+}
+
+model ImageRequest {
+  id             String       @id @default(uuid())
+  workspaceId    String
+  siteId         String?
+  contentItemId  String?
+  resultAssetId  String?
+  provider       String
+  prompt         String
+  negativePrompt String?
+  width          Int?
+  height         Int?
+  status         String       @default("QUEUED")
+  provenance     Json         @default("{}")
+  error          String?
+  workspace      Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  site           Site?        @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  contentItem    ContentItem? @relation(fields: [contentItemId], references: [id], onDelete: SetNull)
+  resultAsset    MediaAsset?  @relation(fields: [resultAssetId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([workspaceId, status, createdAt])
+  @@index([siteId, createdAt])
+}
+
+model InternalLinkSuggestion {
+  id                    String       @id @default(uuid())
+  workspaceId           String
+  siteId                String
+  sourceContentItemId   String
+  targetContentItemId   String
+  anchor                 String
+  insertionAfterText    String?
+  proposedHtml          String
+  confidence            Int          @default(0)
+  status                String       @default("PROPOSED")
+  evidence              Json         @default("{}")
+  appliedAt             DateTime?
+  workspace             Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  site                  Site         @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  sourceContentItem     ContentItem  @relation("InternalLinkSource", fields: [sourceContentItemId], references: [id], onDelete: Cascade)
+  targetContentItem     ContentItem  @relation("InternalLinkTarget", fields: [targetContentItemId], references: [id], onDelete: Cascade)
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  @@unique([sourceContentItemId, targetContentItemId, anchor])
+  @@index([workspaceId, status, confidence])
+  @@index([siteId, createdAt])
+}
+
+model RenderedPageCheck {
+  id                String       @id @default(uuid())
+  workspaceId       String
+  siteId            String
+  contentItemId     String?
+  url               String
+  statusCode        Int
+  title             String?
+  metaDescription   String?
+  h1                String?
+  canonical         String?
+  schemaCount       Int          @default(0)
+  imageCount        Int          @default(0)
+  internalLinkCount Int          @default(0)
+  score             Int          @default(0)
+  expected          Json         @default("{}")
+  actual            Json         @default("{}")
+  issues            Json         @default("[]")
+  workspace         Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  site              Site         @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  contentItem       ContentItem? @relation(fields: [contentItemId], references: [id], onDelete: SetNull)
+  checkedAt         DateTime     @default(now())
+
+  @@index([workspaceId, checkedAt])
+  @@index([siteId, url, checkedAt])
+}
+
+model SiteVerification {
+  id          String    @id @default(uuid())
+  workspaceId String
+  siteId      String
+  provider    String
+  method      String
+  token       String?
+  dnsRecordId String?
+  status      String    @default("PENDING")
+  raw         Json      @default("{}")
+  error       String?
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  site        Site      @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([siteId, provider, method])
+  @@index([workspaceId, status])
+}
+
+model OnboardingProgress {
+  id            String    @id @default(uuid())
+  workspaceId   String    @unique
+  status        String    @default("NOT_STARTED")
+  currentStep   String    @default("welcome")
+  steps         Json      @default("{}")
+  discovered    Json      @default("{}")
+  preferences   Json      @default("{}")
+  startedAt     DateTime?
+  completedAt   DateTime?
+  workspace     Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model SemanticDocument {
+  id             String       @id @default(uuid())
+  workspaceId    String
+  siteId         String?
+  contentItemId  String?
+  sourceType     String
+  sourceId       String
+  title          String?
+  content        String
+  contentHash    String
+  metadata       Json         @default("{}")
+  embedding      Unsupported("vector")?
+  embeddingModel String?
+  workspace      Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  site           Site?        @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  contentItem    ContentItem? @relation(fields: [contentItemId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([workspaceId, sourceType, sourceId])
+  @@index([workspaceId, sourceType])
+  @@index([siteId])
+}
+
+model DomainPlan {
+  id               String    @id @default(uuid())
+  workspaceId      String
+  mainSiteId        String?
+  mode              String
+  topic             String
+  parentDomain      String?
+  proposedHostname String
+  alternatives     Json      @default("[]")
+  rationale        Json      @default("{}")
+  confidence       Int       @default(0)
+  status           String    @default("DRAFT")
+  config           Json      @default("{}")
+  workspace        Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  mainSite         Site?     @relation(fields: [mainSiteId], references: [id], onDelete: SetNull)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([workspaceId, status, confidence])
+  @@unique([workspaceId, proposedHostname])
+}
+
+model BrandKit {
+  id           String    @id @default(uuid())
+  workspaceId  String
+  siteId       String?
+  name         String
+  status       String    @default("DRAFT")
+  strategy     Json      @default("{}")
+  tokens       Json      @default("{}")
+  logoBrief    Json      @default("{}")
+  assets       Json      @default("[]")
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  site         Site?     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([workspaceId, status])
+  @@index([siteId])
+}
+
+model DeploymentSnapshot {
+  id           String         @id @default(uuid())
+  deploymentId String
+  version      Int
+  label        String
+  manifest     Json
+  files        Json           @default("[]")
+  status       String         @default("QUEUED")
+  checksum     String?
+  storagePath  String?
+  metadata     Json           @default("{}")
+  restoredAt   DateTime?
+  deployment   SiteDeployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+  createdAt    DateTime       @default(now())
+
+  @@unique([deploymentId, version])
+  @@index([deploymentId, createdAt])
+}
+
+model SeoExperiment {
+  id             String       @id @default(uuid())
+  workspaceId    String
+  siteId         String
+  contentItemId  String?
+  opportunityId  String?
+  kind           String
+  status         String       @default("PLANNED")
+  hypothesis     String
+  successMetric  String
+  baseline       Json         @default("{}")
+  action         Json         @default("{}")
+  outcome        Json         @default("{}")
+  score          Float?
+  startedAt      DateTime?
+  evaluateAfter  DateTime?
+  evaluatedAt    DateTime?
+  workspace      Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  site           Site         @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  contentItem    ContentItem? @relation(fields: [contentItemId], references: [id], onDelete: SetNull)
+  opportunity    Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([workspaceId, status, evaluateAfter])
+  @@index([siteId, createdAt])
+}
+
+model LearningProfile {
+  id           String    @id @default(uuid())
+  workspaceId  String    @unique
+  weights      Json      @default("{}")
+  evidence     Json      @default("{}")
+  version      Int       @default(1)
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}

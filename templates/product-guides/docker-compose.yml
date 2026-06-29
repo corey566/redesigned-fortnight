@@ -1,0 +1,21 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/health | grep -q ok"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    labels:
+      caddy: "{{SITE_HOSTNAME}}"
+      caddy.reverse_proxy: "{{upstreams 80}}"
+      caddy.encode: "zstd gzip"
+      seo.autopilot.hostname: "{{SITE_HOSTNAME}}"
+    networks:
+      - seo_proxy
+networks:
+  seo_proxy:
+    external: true
